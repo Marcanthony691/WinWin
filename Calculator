@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Estate Profit Calculator</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        font-size: 18px;
+        margin: 0;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+
+      h1 {
+        font-size: 27px;
+        text-align: center;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 10px;
+      }
+      
+      .tab-container {
+        display: flex;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #ccc;
+      }
+      
+      .tab {
+        padding: 10px 20px;
+        cursor: pointer;
+        background-color: #f1f1f1;
+        border: 1px solid #ccc;
+        border-bottom: none;
+        margin-right: 5px;
+        border-radius: 5px 5px 0 0;
+      }
+      
+      .tab.active {
+        background-color: #007bff;
+        color: white;
+      }
+      
+      .tab-content {
+        display: none;
+        padding: 20px 0;
+      }
+      
+      .tab-content.active {
+        display: block;
+      }
+
+      .input-group {
+        margin-bottom: 20px;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+      }
+
+      .input-group input,
+      .input-group select {
+        width: 100%;
+        padding: 10px;
+        font-size: 16px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      }
+
+      .input-group input[type="number"] {
+        -moz-appearance: textfield;
+      }
+
+      .input-group input[type="number"]::-webkit-outer-spin-button,
+      .input-group input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+
+      button {
+        width: 100%;
+        padding: 15px;
+        font-size: 18px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-bottom: 10px;
+      }
+
+      button:hover {
+        background-color: #0056b3;
+      }
+
+      #sendResultsBtn {
+        background-color: #28a745;
+      }
+
+      #saveResultsBtn {
+        background-color: #ffc107;
+        color: black;
+      }
+
+      #retrieveResultsBtn {
+        background-color: #17a2b8;
+      }
+
+      #sendResultsBtn:hover {
+        background-color: #218838;
+      }
+
+      /* Results styling */
+      .results {
+        margin-top: 20px;
+        padding: 15px;
+        background-color: #e8f4fc;
+        border-radius: 4px;
+        display: none;
+      }
+      .result-item {
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #ccc;
+      }
+      .recommendation {
+        font-weight: bold;
+        color: #27ae60;
+        font-size: 18px;
+        margin-top: 15px;
+        padding: 10px;
+        background-color: #d5f5e3;
+        border-radius: 4px;
+        text-align: center;
+      }
+      .profit-value {
+        font-weight: bold;
+        color: #2c3e50;
+      }
+      .strategy-title {
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+      .calculation {
+        font-size: 0.9em;
+        color: #666;
+        margin-top: 5px;
+      }
+      .saved-results {
+        margin-top: 20px;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 4px;
+      }
+      .negative-difference {
+        color: red;
+        font-weight: bold;
+      }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Real Estate Profit Calculator</h1>
+        
+        <div class="tab-container">
+            <div class="tab active" onclick="openTab('savedProperties')">View Saved Properties</div>
+            <div class="tab" onclick="openTab('newCalculator')">New Profit Calculator</div>
+            <div class="tab" onclick="openTab('detailedRehab')">Detailed Rehab</div>
+        </div>
+        
+        <!-- Saved Properties Tab -->
+        <div id="savedProperties" class="tab-content active">
+            <div class="input-group">
+                <label for="saved_properties">Select Saved Property:</label>
+                <select id="saved_properties" onchange="loadSelectedProperty()">
+                    <option value="">-- Select a property --</option>
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <label for="manual_search_address">Or enter address manually:</label>
+                <input type="text" id="manual_search_address" name="manual_search_address">
+                <button onclick="searchPropertyManually()">Search</button>
+            </div>
+            
+            <div id="savedResultsDisplay" class="results"></div>
+        </div>
+        
+        <!-- New Profit Calculator Tab -->
+        <div id="newCalculator" class="tab-content">
+            <form id="profitCalculator">
+                <div class="input-group">
+                    <label for="property_address">Property Address:</label>
+                    <input type="text" id="property_address" name="property_address" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="purchase_price">Purchase Price (optional):</label>
+                    <input type="number" id="purchase_price" name="purchase_price" value="0">
+                </div>
+                
+                <div class="input-group">
+                    <label for="arv">After Repair Value (ARV):</label>
+                    <input type="number" id="arv" name="arv" value="0" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="ccrv">Current Condition Retail Value (CCRV):</label>
+                    <input type="number" id="ccrv" name="ccrv" value="0" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="mao_percent">MAO Percentage:</label>
+                    <select id="mao_percent" name="mao_percent">
+                        <option value="85">85%</option>
+                        <option value="80">80%</option>
+                        <option value="78" selected>78%</option>
+                        <option value="75">75%</option>
+                        <option value="70">70%</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="rehab_cost">Rehab Costs (for flip):</label>
+                    <input type="number" id="rehab_cost" name="rehab_cost" value="0">
+                </div>
+                
+                <div class="input-group">
+                    <label for="repair_cost">Repair Costs (for buy & list and novation):</label>
+                    <input type="number" id="repair_cost" name="repair_cost" value="0">
+                </div>
+                
+                <div class="input-group">
+                    <label for="holding_cost">Holding Costs (for flip):</label>
+                    <input type="number" id="holding_cost" name="holding_cost" value="0">
+                </div>
+                
+                <button type="button" onclick="calculateProfit()">Calculate Profit Potential</button>
+            </form>
+            
+            <div id="results" class="results">
+                <h2>Profit Potential Analysis</h2>
+                <div id="results_address" class="result-item"></div>
+                
+                <div class="result-item">
+                    <div class="strategy-title">WHOLESALE STRATEGY</div>
+                    <div>Profit: <span class="profit-value" id="wholesale_result">$0.00</span></div>
+                    <div id="wholesale_breakdown" class="calculation"></div>
+                    <div id="wholesale_offer" class="calculation"></div>
+                </div>
+                
+                <div class="result-item">
+                    <div class="strategy-title">FLIP STRATEGY</div>
+                    <div>Profit: <span class="profit-value" id="flip_result">$0.00</span></div>
+                    <div id="flip_breakdown" class="calculation"></div>
+                </div>
+                
+                <div class="result-item">
+                    <div class="strategy-title">BUY AND LIST STRATEGY</div>
+                    <div>Profit: <span class="profit-value" id="buy_list_result">$0.00</span></div>
+                    <div id="buy_list_breakdown" class="calculation"></div>
+                </div>
+                
+                <div class="result-item">
+                    <div class="strategy-title">NOVATION STRATEGY</div>
+                    <div>Profit: <span class="profit-value" id="novation_result">$0.00</span></div>
+                    <div id="novation_breakdown" class="calculation"></div>
+                    <div id="novation_difference" class="calculation"></div>
+                </div>
+                
+                <div class="recommendation" id="recommendation">
+                    Recommended Strategy: Please calculate to see recommendation
+                </div>
+                
+                <button id="sendResultsBtn" onclick="sendResults()">Send Results</button>
+                <button id="saveResultsBtn" onclick="saveResults()">Save Results</button>
+            </div>
+        </div>
+        
+        <!-- Detailed Rehab Tab -->
+        <div id="detailedRehab" class="tab-content">
+            <p>Detailed Rehab section will be implemented later.</p>
+        </div>
+    </div>
+
+    <script>
+        let currentResults = {}; // Store current results for SMS
+        
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSavedPropertiesDropdown();
+        });
+        
+        function openTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.getElementsByClassName('tab-content');
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove('active');
+            }
+            
+            // Remove active class from all tabs
+            const tabs = document.getElementsByClassName('tab');
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('active');
+            }
+            
+            // Show the current tab and mark it as active
+            document.getElementById(tabName).classList.add('active');
+            event.currentTarget.classList.add('active');
+            
+            // Special handling for saved properties tab
+            if (tabName === 'savedProperties') {
+                updateSavedPropertiesDropdown();
+                document.getElementById('savedResultsDisplay').style.display = 'none';
+            }
+        }
+        
+        function updateSavedPropertiesDropdown() {
+            const savedProperties = JSON.parse(localStorage.getItem('savedAnalyses')) || {};
+            const dropdown = document.getElementById('saved_properties');
+            
+            // Clear existing options except the first one
+            while (dropdown.options.length > 1) {
+                dropdown.remove(1);
+            }
+            
+            // Add saved properties to dropdown
+            for (const address in savedProperties) {
+                const option = document.createElement('option');
+                option.value = address;
+                option.textContent = address;
+                dropdown.appendChild(option);
+            }
+        }
+        
+        function loadSelectedProperty() {
+            const dropdown = document.getElementById('saved_properties');
+            const address = dropdown.value;
+            
+            if (address) {
+                loadSavedAnalysis(address, 'savedResultsDisplay');
+            }
+        }
+        
+        function searchPropertyManually() {
+            const address = document.getElementById('manual_search_address').value.trim();
+            if (address) {
+                loadSavedAnalysis(address, 'savedResultsDisplay');
+            } else {
+                alert("Please enter an address to search");
+            }
+        }
+        
+        function loadSavedAnalysis(address, displayElementId) {
+            const savedResults = JSON.parse(localStorage.getItem('savedAnalyses')) || {};
+            const result = savedResults[address];
+            
+            if (result) {
+                displayResults(result, displayElementId);
+                document.getElementById(displayElementId).style.display = 'block';
+            } else {
+                alert(`No saved analysis found for "${address}"`);
+            }
+        }
+        
+        function displayResults(result, containerId) {
+            const container = document.getElementById(containerId);
+            
+            // Format the results for display
+            let html = `
+                <h2>Profit Potential Analysis</h2>
+                <div class="result-item"><strong>Property:</strong> ${result.propertyAddress}</div>
+                
+                <div class="result-item">
+                    <div class="strategy-title">WHOLESALE STRATEGY</div>
+                    <div>Profit: <span class="profit-value">$${result.wholesaleProfit.toFixed(2)}</span></div>
+                </div>
+                
+                <div class="result-item">
+                    <div class="strategy-title">FLIP STRATEGY</div>
+                    <div>Profit: <span class="profit-value">$${result.flipProfit.toFixed(2)}</span></div>
+                </div>
+                
+                <div class="result-item">
+                    <div class="strategy-title">BUY AND LIST STRATEGY</div>
+                    <div>Profit: <span class="profit-value">$${result.buyListProfit.toFixed(2)}</span></div>
+                </div>
+                
+                <div class="result-item">
+                    <div class="strategy-title">NOVATION STRATEGY</div>
+                    <div>Profit: <span class="profit-value">$${result.novationProfit.toFixed(2)}</span></div>
+                    ${result.novationDifference ? `<div class="negative-difference">Difference: $${result.novationDifference.toFixed(2)}</div>` : ''}
+                </div>
+                
+                <div class="recommendation">
+                    ${result.recommendation}
+                </div>
+                
+                <button onclick="editSavedProperty('${result.propertyAddress}')">Edit This Property</button>
+            `;
+            
+            container.innerHTML = html;
+        }
+        
+        function editSavedProperty(address) {
+            // Switch to calculator tab
+            document.querySelector('.tab[onclick="openTab(\'newCalculator\')"]').click();
+            
+            // Load the saved property into the calculator
+            const savedResults = JSON.parse(localStorage.getItem('savedAnalyses')) || {};
+            const result = savedResults[address];
+            
+            if (result) {
+                document.getElementById('property_address').value = result.propertyAddress;
+                document.getElementById('purchase_price').value = result.purchasePrice;
+                document.getElementById('arv').value = result.arv;
+                document.getElementById('ccrv').value = result.ccrv;
+                document.getElementById('mao_percent').value = result.maoPercent;
+                document.getElementById('rehab_cost').value = result.rehabCost;
+                document.getElementById('repair_cost').value = result.repairCost;
+                document.getElementById('holding_cost').value = result.holdingCost;
+                
+                // Calculate to show results
+                calculateProfit();
+            }
+        }
+        
+        function calculateProfit() {
+            // Constants
+            const DEFAULT_WHOLESALE_PROFIT = 40000;
+            const BUYLIST_REALTOR_FEE_PERCENT = 3;
+            const NOVATION_REALTOR_FEE_PERCENT = 4.5;
+            const WINWIN_PROFIT_PERCENT = 15;
+            const CLOSING_COST_PERCENT = 2;
+            
+            // Get input values
+            const propertyAddress = document.getElementById('property_address').value;
+            const purchasePrice = parseFloat(document.getElementById('purchase_price').value) || 0;
+            const arv = parseFloat(document.getElementById('arv').value) || 0;
+            const ccrv = parseFloat(document.getElementById('ccrv').value) || 0;
+            const maoPercent = parseFloat(document.getElementById('mao_percent').value) || 78;
+            const rehabCost = parseFloat(document.getElementById('rehab_cost').value) || 0;
+            const repairCost = parseFloat(document.getElementById('repair_cost').value) || 0;
+            const holdingCost = parseFloat(document.getElementById('holding_cost').value) || 0;
+            
+            // Calculate MAO adjustment (100 - selected percentage)
+            const maoAdjustment = (100 - maoPercent) / 100;
+            const maoAdjustedArv = arv * (1 - maoAdjustment);
+            
+            // Calculate fees and costs
+            const flipRealtorFee = arv * (BUYLIST_REALTOR_FEE_PERCENT / 100);
+            const buyListRealtorFee = ccrv * (BUYLIST_REALTOR_FEE_PERCENT / 100);
+            const novationRealtorFee = ccrv * (NOVATION_REALTOR_FEE_PERCENT / 100);
+            const closingCost = ccrv * (CLOSING_COST_PERCENT / 100);
+            const winWinProfit = ccrv * (WINWIN_PROFIT_PERCENT / 100);
+            
+            // Calculate profit scenarios
+            
+            // 1. WHOLESALE STRATEGY
+            let wholesaleProfit, offerPrice;
+            if (purchasePrice > 0) {
+                // Calculate actual profit if purchase price is known
+                wholesaleProfit = maoAdjustedArv - rehabCost - purchasePrice;
+                // Calculate what offer would be for default $40k profit
+                offerPrice = maoAdjustedArv - rehabCost - DEFAULT_WHOLESALE_PROFIT;
+            } else {
+                // Calculate offer price for default $40k profit
+                offerPrice = maoAdjustedArv - rehabCost - DEFAULT_WHOLESALE_PROFIT;
+                wholesaleProfit = DEFAULT_WHOLESALE_PROFIT;
+            }
+            
+            // 2. FLIP STRATEGY
+            const flipProfit = arv - purchasePrice - rehabCost - holdingCost - flipRealtorFee - closingCost;
+            
+            // 3. BUY AND LIST STRATEGY
+            const buyListProfit = ccrv - purchasePrice - buyListRealtorFee - closingCost - repairCost - holdingCost;
+            
+            // 4. NOVATION STRATEGY
+            let novationProfit, novationOfferPrice, novationDifference = null;
+            
+            if (purchasePrice > 0) {
+                // Calculate actual profit if purchase price is known
+                novationProfit = ccrv - purchasePrice - novationRealtorFee - closingCost - repairCost;
+                
+                // Calculate difference between actual profit and WinWin suggested profit
+                const difference = novationProfit - winWinProfit;
+                if (difference < 0) {
+                    novationDifference = difference;
+                }
+            } else {
+                // Calculate offer price based on WinWin suggested profit
+                novationOfferPrice = ccrv - novationRealtorFee - closingCost - repairCost - winWinProfit;
+                novationProfit = winWinProfit;
+            }
+            
+            // Determine recommendation
+            let recommendation = "";
+            const strategies = [
+                {name: "FLIP", profit: flipProfit, desc: "(Highest Profit Potential)"},
+                {name: "BUY AND LIST", profit: buyListProfit, desc: "(Good Profit with Less Work)"},
+                {name: "NOVATION", profit: novationProfit, desc: "(Alternative Strategy)"},
+                {name: "WHOLESALE", profit: wholesaleProfit, desc: "(Quickest Profit with Least Risk)"}
+            ];
+            
+            // Find strategy with highest profit
+            let bestStrategy = strategies.reduce((max, strategy) => 
+                strategy.profit > max.profit ? strategy : max);
+            
+            recommendation = `${bestStrategy.name} ${bestStrategy.desc}`;
+            
+            // Store results for SMS
+            currentResults = {
+                propertyAddress,
+                purchasePrice,
+                arv,
+                ccrv,
+                maoPercent,
+                rehabCost,
+                repairCost,
+                wholesaleProfit,
+                offerPrice,
+                flipProfit,
+                buyListProfit,
+                novationProfit,
+                novationDifference,
+                recommendation,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Display results
+            document.getElementById('results_address').innerHTML = `<strong>Property:</strong> ${propertyAddress}`;
+            document.getElementById('wholesale_result').textContent = '$' + wholesaleProfit.toFixed(2);
+            document.getElementById('flip_result').textContent = '$' + flipProfit.toFixed(2);
+            document.getElementById('buy_list_result').textContent = '$' + buyListProfit.toFixed(2);
+            document.getElementById('novation_result').textContent = '$' + novationProfit.toFixed(2);
+            document.getElementById('recommendation').textContent = recommendation;
+            
+            // Show breakdowns
+            // Wholesale breakdown
+            let wholesaleHTML = `MAO Calculation: ARV $${arv.toFixed(2)} × ${maoPercent}% = $${maoAdjustedArv.toFixed(2)}<br>`;
+            wholesaleHTML += `- Rehab: $${rehabCost.toFixed(2)}`;
+            
+            if (purchasePrice > 0) {
+                wholesaleHTML += `<br>- Purchase: $${purchasePrice.toFixed(2)}<br>`;
+                wholesaleHTML += `= $${wholesaleProfit.toFixed(2)} profit`;
+                document.getElementById('wholesale_offer').innerHTML = 
+                    `For $${DEFAULT_WHOLESALE_PROFIT.toFixed(2)} profit, offer: $${offerPrice.toFixed(2)}`;
+            } else {
+                wholesaleHTML += `<br>- Desired Profit: $${DEFAULT_WHOLESALE_PROFIT.toFixed(2)}<br>`;
+                wholesaleHTML += `= Offer Price: $${offerPrice.toFixed(2)}`;
+            }
+            
+            document.getElementById('wholesale_breakdown').innerHTML = wholesaleHTML;
+            
+            // Flip breakdown
+            document.getElementById('flip_breakdown').innerHTML = `
+                ARV: $${arv.toFixed(2)}<br>
+                - Purchase: $${purchasePrice.toFixed(2)}<br>
+                - Rehab: $${rehabCost.toFixed(2)}<br>
+                - Holding: $${holdingCost.toFixed(2)}<br>
+                - Realtor Fee (3%): $${flipRealtorFee.toFixed(2)}<br>
+                - Closing (2%): $${closingCost.toFixed(2)}<br>
+                = $${flipProfit.toFixed(2)} profit
+            `;
+            
+            // Buy and List breakdown
+            document.getElementById('buy_list_breakdown').innerHTML = `
+                CCRV: $${ccrv.toFixed(2)}<br>
+                - Purchase: $${purchasePrice.toFixed(2)}<br>
+                - Realtor Fee (3%): $${buyListRealtorFee.toFixed(2)}<br>
+                - Closing (2%): $${closingCost.toFixed(2)}<br>
+                - Repairs: $${repairCost.toFixed(2)}<br>
+                - Holding: $${holdingCost.toFixed(2)}<br>
+                = $${buyListProfit.toFixed(2)} profit
+            `;
+            
+            // Novation breakdown
+            let novationHTML = `
+                CCRV: $${ccrv.toFixed(2)}<br>
+                - Realtor Fee (4.5%): $${novationRealtorFee.toFixed(2)}<br>
+                - Closing (2%): $${closingCost.toFixed(2)}<br>
+                - Repairs: $${repairCost.toFixed(2)}<br>
+            `;
+            
+            if (purchasePrice > 0) {
+                novationHTML += `
+                    - Purchase: $${purchasePrice.toFixed(2)}<br>
+                    = $${novationProfit.toFixed(2)} profit<br>
+                    WinWin Suggested Profit: $${winWinProfit.toFixed(2)}
+                `;
+                
+                if (novationDifference !== null) {
+                    document.getElementById('novation_difference').innerHTML = `
+                        <span class="negative-difference">Difference: $${novationDifference.toFixed(2)}</span>
+                    `;
+                } else {
+                    document.getElementById('novation_difference').innerHTML = '';
+                }
+            } else {
+                novationHTML += `
+                    - WinWin Profit (15%): $${winWinProfit.toFixed(2)}<br>
+                    = Offer Price: $${novationOfferPrice.toFixed(2)}
+                `;
+                document.getElementById('novation_difference').innerHTML = '';
+            }
+            
+            document.getElementById('novation_breakdown').innerHTML = novationHTML;
+            
+            // Show results section
+            document.getElementById('results').style.display = 'block';
+        }
+        
+        function saveResults() {
+            if (!currentResults.propertyAddress) {
+                alert("Please calculate results first");
+                return;
+            }
+            
+            // Get existing saved results or create empty object
+            const savedResults = JSON.parse(localStorage.getItem('savedAnalyses')) || {};
+            
+            // Add current results using address as key
+            savedResults[currentResults.propertyAddress] = currentResults;
+            
+            // Save back to localStorage
+            localStorage.setItem('savedAnalyses', JSON.stringify(savedResults));
+            
+            alert(`Analysis for ${currentResults.propertyAddress} saved successfully!`);
+            updateSavedPropertiesDropdown();
+        }
+        
+        function sendResults() {
+            if (!currentResults.propertyAddress) {
+                alert("Please calculate results first");
+                return;
+            }
+            
+            // Format the SMS message
+            let message = `Property Analysis for ${currentResults.propertyAddress}\n\n`;
+            message += `ARV: $${currentResults.arv.toFixed(2)}\n`;
+            message += `CCRV: $${currentResults.ccrv.toFixed(2)}\n`;
+            message += `MAO %: ${currentResults.maoPercent}%\n`;
+            message += `Rehab: $${currentResults.rehabCost.toFixed(2)}\n`;
+            message += `Repairs: $${currentResults.repairCost.toFixed(2)}\n\n`;
+            
+            message += `WHOLESALE Profit: $${currentResults.wholesaleProfit.toFixed(2)}\n`;
+            if (currentResults.purchasePrice > 0) {
+                message += `Offer for $40k profit: $${currentResults.offerPrice.toFixed(2)}\n\n`;
+            } else {
+                message += `Suggested Offer: $${currentResults.offerPrice.toFixed(2)}\n\n`;
+            }
+            
+            message += `FLIP Profit: $${currentResults.flipProfit.toFixed(2)}\n`;
+            message += `BUY & LIST Profit: $${currentResults.buyListProfit.toFixed(2)}\n`;
+            message += `NOVATION Profit: $${currentResults.novationProfit.toFixed(2)}\n`;
+            
+            if (currentResults.novationDifference !== null) {
+                message += `NOVATION Difference: $${currentResults.novationDifference.toFixed(2)}\n\n`;
+            } else {
+                message += `\n`;
+            }
+            
+            message += `RECOMMENDATION: ${currentResults.recommendation}`;
+            
+            // Encode the message for SMS URL
+            const encodedMessage = encodeURIComponent(message);
+            
+            // Create SMS link (works on mobile devices)
+            const phoneNumber = "8569813209";
+            const smsUri = `sms:${phoneNumber}?body=${encodedMessage}`;
+            
+            // Open SMS app
+            window.location.href = smsUri;
+            
+            // For desktop browsers, show a fallback
+            if (!navigator.userAgent.match(/iPhone|Android/i)) {
+                alert("SMS would be sent to 856-981-3209 with these results:\n\n" + message);
+            }
+        }
+    </script>
+</body>
+</html>
